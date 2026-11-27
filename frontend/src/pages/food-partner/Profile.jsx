@@ -10,7 +10,7 @@ const Profile = () => {
 
     useEffect(() => {
         axios
-            .get(`http://localhost:3000/api/food-partner/${id}`, { withCredentials: true })
+      .get(`${import.meta.env.VITE_API_URL}/api/food-partner/${id}`, { withCredentials: true })
             .then(response => {
                 setProfile(response.data.foodPartner)
                 setVideos(response.data.foodPartner.foodItems)

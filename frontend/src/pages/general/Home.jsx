@@ -8,7 +8,7 @@ const Home = () => {
   /* ================= FETCH DATA ================= */
   useEffect(() => {
     axios
-      .get('http://localhost:3000/api/food', { withCredentials: true })
+     .get(`${import.meta.env.VITE_API_URL}/api/food`, { withCredentials: true })
       .then((response) => {
         setVideos(response.data.foodItems || []);
       })
@@ -21,7 +21,7 @@ const Home = () => {
   const handleLike = async (item) => {
     try {
       const response = await axios.post(
-        'http://localhost:3000/api/food/like',
+      `${import.meta.env.VITE_API_URL}/api/food/like`,
         { foodId: item._id },
         { withCredentials: true }
       );
@@ -42,7 +42,7 @@ const Home = () => {
   const handleSave = async (item) => {
     try {
       const response = await axios.post(
-        'http://localhost:3000/api/food/save',
+     `${import.meta.env.VITE_API_URL}/api/food/save`,
         { foodId: item._id },
         { withCredentials: true }
       );
