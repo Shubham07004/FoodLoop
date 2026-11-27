@@ -1,7 +1,15 @@
-const userModel = require("../models/user.model")
-const foodPartnerModel = require("../models/foodpartner.model")
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
+
+const userModel = require("../models/user.model");
+const foodPartnerModel = require("../models/foodpartner.model");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+
+// Cookie configuration for local development and production
+const cookieOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax"
+};
 
 async function registerUser(req, res) {
 
@@ -9,12 +17,12 @@ async function registerUser(req, res) {
 
     const isUserAlreadyExists = await userModel.findOne({
         email
-    })
+    });
 
     if (isUserAlreadyExists) {
         return res.status(400).json({
             message: "User already exists"
-        })
+        });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -23,13 +31,13 @@ async function registerUser(req, res) {
         fullName,
         email,
         password: hashedPassword
-    })
+    });
 
     const token = jwt.sign({
         id: user._id,
-    }, process.env.JWT_SECRET)
+    }, process.env.JWT_SECRET);
 
-    res.cookie("token", token)
+    res.cookie("token", token, cookieOptions);
 
     res.status(201).json({
         message: "User registered successfully",
@@ -38,8 +46,7 @@ async function registerUser(req, res) {
             email: user.email,
             fullName: user.fullName
         }
-    })
-
+    });
 }
 
 async function loginUser(req, res) {
@@ -48,12 +55,12 @@ async function loginUser(req, res) {
 
     const user = await userModel.findOne({
         email
-    })
+    });
 
     if (!user) {
         return res.status(400).json({
             message: "Invalid email or password"
-        })
+        });
     }
 
     const isPasswordValid = await bcrypt.compare(password, user.password);
@@ -61,14 +68,14 @@ async function loginUser(req, res) {
     if (!isPasswordValid) {
         return res.status(400).json({
             message: "Invalid email or password"
-        })
+        });
     }
 
     const token = jwt.sign({
         id: user._id,
-    }, process.env.JWT_SECRET)
+    }, process.env.JWT_SECRET);
 
-    res.cookie("token", token)
+    res.cookie("token", token, cookieOptions);
 
     res.status(200).json({
         message: "User logged in successfully",
@@ -77,16 +84,16 @@ async function loginUser(req, res) {
             email: user.email,
             fullName: user.fullName
         }
-    })
+    });
 }
 
 function logoutUser(req, res) {
-    res.clearCookie("token");
+    res.clearCookie("token", cookieOptions);
+
     res.status(200).json({
         message: "User logged out successfully"
     });
 }
-
 
 async function registerFoodPartner(req, res) {
 
@@ -94,12 +101,12 @@ async function registerFoodPartner(req, res) {
 
     const isAccountAlreadyExists = await foodPartnerModel.findOne({
         email
-    })
+    });
 
     if (isAccountAlreadyExists) {
         return res.status(400).json({
             message: "Food partner account already exists"
-        })
+        });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -111,13 +118,13 @@ async function registerFoodPartner(req, res) {
         phone,
         address,
         contactName
-    })
+    });
 
     const token = jwt.sign({
         id: foodPartner._id,
-    }, process.env.JWT_SECRET)
+    }, process.env.JWT_SECRET);
 
-    res.cookie("token", token)
+    res.cookie("token", token, cookieOptions);
 
     res.status(201).json({
         message: "Food partner registered successfully",
@@ -129,8 +136,7 @@ async function registerFoodPartner(req, res) {
             contactName: foodPartner.contactName,
             phone: foodPartner.phone
         }
-    })
-
+    });
 }
 
 async function loginFoodPartner(req, res) {
@@ -139,12 +145,12 @@ async function loginFoodPartner(req, res) {
 
     const foodPartner = await foodPartnerModel.findOne({
         email
-    })
+    });
 
     if (!foodPartner) {
         return res.status(400).json({
             message: "Invalid email or password"
-        })
+        });
     }
 
     const isPasswordValid = await bcrypt.compare(password, foodPartner.password);
@@ -152,14 +158,14 @@ async function loginFoodPartner(req, res) {
     if (!isPasswordValid) {
         return res.status(400).json({
             message: "Invalid email or password"
-        })
+        });
     }
 
     const token = jwt.sign({
         id: foodPartner._id,
-    }, process.env.JWT_SECRET)
+    }, process.env.JWT_SECRET);
 
-    res.cookie("token", token)
+    res.cookie("token", token, cookieOptions);
 
     res.status(200).json({
         message: "Food partner logged in successfully",
@@ -168,11 +174,12 @@ async function loginFoodPartner(req, res) {
             email: foodPartner.email,
             name: foodPartner.name
         }
-    })
+    });
 }
 
 function logoutFoodPartner(req, res) {
-    res.clearCookie("token");
+    res.clearCookie("token", cookieOptions);
+
     res.status(200).json({
         message: "Food partner logged out successfully"
     });
@@ -185,4 +192,4 @@ module.exports = {
     registerFoodPartner,
     loginFoodPartner,
     logoutFoodPartner
-}
+};

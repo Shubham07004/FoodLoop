@@ -12,7 +12,10 @@ const app = express();
 const cors = require('cors');
 
 app.use(cors({
-    origin: "http://localhost:5173",
+    origin: [
+        "http://localhost:5173",
+        "https://food-loop-lovat.vercel.app"
+    ],
     credentials: true
 }));
 
