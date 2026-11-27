@@ -29,15 +29,22 @@ async function createFood(req,res){
 }
 
 
+
 async function getFoodItems(req, res) {
-    const user = req.user;
-    const foodItems = await foodModel.find({})
+    const foodItems = await foodModel.find({});
 
-    // Get saved foods for the user
-    const savedFoods = await saveModel.find({ user: user._id }).select('food');
-    const savedFoodIds = new Set(savedFoods.map(s => s.food.toString()));
+    let savedFoodIds = new Set();
 
-    // Add isSaved to each food item
+    if (req.user && req.user._id) {
+        const savedFoods = await saveModel
+            .find({ user: req.user._id })
+            .select('food');
+
+        savedFoodIds = new Set(
+            savedFoods.map(s => s.food.toString())
+        );
+    }
+
     const foodItemsWithSaved = foodItems.map(item => ({
         ...item.toObject(),
         isSaved: savedFoodIds.has(item._id.toString())
@@ -46,8 +53,9 @@ async function getFoodItems(req, res) {
     res.status(200).json({
         message: "Food items fetched successfully",
         foodItems: foodItemsWithSaved
-    })
+    });
 }
+
 
 
 
