@@ -108,8 +108,7 @@ const CreateFood = () => {
             console.log('Food uploaded successfully:', response.data);
 
             alert('Food uploaded successfully!');
-
-            navigate('/');
+navigate("/home");
 
         } catch (error) {
             console.error('Food upload failed:', {
