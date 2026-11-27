@@ -1,15 +1,15 @@
 const mongoose = require('mongoose');
 
-
-
 function connectDB() {
-    mongoose.connect("mongodb://localhost:27017/food-view-new")
+    mongoose.connect(process.env.MONGO_URI, {
+        dbName: 'food-view-new'
+    })
         .then(() => {
-            console.log("MongoDB connected");
+            console.log("MongoDB Atlas connected");
         })
         .catch((err) => {
             console.log("MongoDB connection error:", err);
-        })
+        });
 }
 
 module.exports = connectDB;
